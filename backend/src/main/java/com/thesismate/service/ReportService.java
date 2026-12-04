@@ -22,11 +22,13 @@ import com.thesismate.model.Report;
 import com.thesismate.model.ReportVersion;
 import com.thesismate.model.Role;
 import com.thesismate.model.StudentGroup;
+import com.thesismate.model.Track;
 import com.thesismate.repository.AllocationRepository;
 import com.thesismate.repository.AppUserRepository;
 import com.thesismate.repository.GroupMemberRepository;
 import com.thesismate.repository.PlagiarismReportRepository;
 import com.thesismate.repository.ReportRepository;
+import com.thesismate.repository.ProjectReleaseRepository;
 import com.thesismate.repository.ReportVersionRepository;
 import com.thesismate.repository.StudentGroupRepository;
 import com.thesismate.service.FileStorageService.StoredFile;
@@ -60,12 +62,14 @@ public class ReportService {
     private final AllocationRepository allocations;
     private final SubmissionWindowService windows;
     private final FileStorageService storage;
+    private final ProjectReleaseRepository releases;
 
     public ReportService(ReportRepository reports, ReportVersionRepository versions,
                          PlagiarismReportRepository plagiarism, StudentGroupRepository groups,
                          GroupMemberRepository members, AppUserRepository users,
                          AllocationRepository allocations,
-                         SubmissionWindowService windows, FileStorageService storage) {
+                         SubmissionWindowService windows, FileStorageService storage,
+                         ProjectReleaseRepository releases) {
         this.reports = reports;
         this.versions = versions;
         this.plagiarism = plagiarism;
@@ -75,6 +79,7 @@ public class ReportService {
         this.allocations = allocations;
         this.windows = windows;
         this.storage = storage;
+        this.releases = releases;
     }
 
     // ---------- submit ----------
@@ -96,6 +101,13 @@ public class ReportService {
         SubmissionCheck check = windows.checkSubmission(groupId, phase, LocalDateTime.now());
         if (!check.allowed()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, check.reason());
+        }
+
+        // F23: require the same group's release for this phase before storing anything.
+        if (group.getTrack() == Track.PROJECT
+                && !releases.existsByGroup_IdAndPhase(groupId, phase)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Publish a prototype release for " + phase + " before submitting this report");
         }
 
         // Gate: Turnitin similarity at most 15 percent, with both Turnitin files attached.
