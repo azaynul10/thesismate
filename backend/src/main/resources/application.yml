@@ -1,6 +1,9 @@
 thesismate:
   # Test accounts are only created with the "dev" profile (see application-dev.yml).
   seed: ${SEED_DATA:false}
+  github:
+    # F23: optional. Public repositories work without a token; a token only raises GitHub's rate limit.
+    token: ${GITHUB_TOKEN:}
 
 spring:
   application:
