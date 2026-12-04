@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom';
 import { AuthUser } from '../pages/LoginPage';
+import NotificationBell from './NotificationBell';
 
 interface Props {
   user: AuthUser | null;
@@ -99,6 +100,7 @@ export default function Navbar({ user, onLogout }: Props) {
         <div className="d-flex align-items-center gap-2">
           {user ? (
             <>
+              <NotificationBell />
               <span className="small text-secondary d-none d-sm-inline">
                 {user.fullName}
               </span>
