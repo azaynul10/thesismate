@@ -38,6 +38,9 @@ export default function Navbar({ user, onLogout }: Props) {
               <NavLink to="/reports" className={linkClass}>
                 Reports
               </NavLink>
+              <NavLink to="/review" className={linkClass}>
+                Review
+              </NavLink>
               <NavLink to="/milestones" className={linkClass}>
                 Milestones
               </NavLink>
@@ -59,6 +62,9 @@ export default function Navbar({ user, onLogout }: Props) {
               </NavLink>
               <NavLink to="/supervisor/progress" className={linkClass}>
                 Progress
+              </NavLink>
+              <NavLink to="/review" className={linkClass}>
+                Review
               </NavLink>
             </>
           )}
