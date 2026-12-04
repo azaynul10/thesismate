@@ -10,7 +10,9 @@ import MilestonesPage from './pages/MilestonesPage';
 import MyCapacityPage from './pages/MyCapacityPage';
 import MyTopicPostsPage from './pages/MyTopicPostsPage';
 import PlacementPage from './pages/PlacementPage';
+import ReleasesPage from './pages/ReleasesPage';
 import ReportsPage from './pages/ReportsPage';
+import ReviewPage from './pages/ReviewPage';
 import StudentRecordsPage from './pages/StudentRecordsPage';
 import SubmissionWindowsPage from './pages/SubmissionWindowsPage';
 import SupervisionPage from './pages/SupervisionPage';
@@ -73,6 +75,14 @@ export default function App() {
           <Route
             path="/reports"
             element={<ReportsPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/review"
+            element={<ReviewPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/releases"
+            element={<ReleasesPage user={user} authChecked={authChecked} />}
           />
           <Route
             path="/supervisor/capacity"

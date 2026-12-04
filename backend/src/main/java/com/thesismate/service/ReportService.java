@@ -14,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.thesismate.dto.ReportVersionView;
 import com.thesismate.dto.ReportView;
+import com.thesismate.model.Allocation;
 import com.thesismate.model.AppUser;
 import com.thesismate.model.Phase;
 import com.thesismate.model.PlagiarismReport;
@@ -21,6 +22,7 @@ import com.thesismate.model.Report;
 import com.thesismate.model.ReportVersion;
 import com.thesismate.model.Role;
 import com.thesismate.model.StudentGroup;
+import com.thesismate.repository.AllocationRepository;
 import com.thesismate.repository.AppUserRepository;
 import com.thesismate.repository.GroupMemberRepository;
 import com.thesismate.repository.PlagiarismReportRepository;
@@ -55,12 +57,14 @@ public class ReportService {
     private final StudentGroupRepository groups;
     private final GroupMemberRepository members;
     private final AppUserRepository users;
+    private final AllocationRepository allocations;
     private final SubmissionWindowService windows;
     private final FileStorageService storage;
 
     public ReportService(ReportRepository reports, ReportVersionRepository versions,
                          PlagiarismReportRepository plagiarism, StudentGroupRepository groups,
                          GroupMemberRepository members, AppUserRepository users,
+                         AllocationRepository allocations,
                          SubmissionWindowService windows, FileStorageService storage) {
         this.reports = reports;
         this.versions = versions;
@@ -68,6 +72,7 @@ public class ReportService {
         this.groups = groups;
         this.members = members;
         this.users = users;
+        this.allocations = allocations;
         this.windows = windows;
         this.storage = storage;
     }
@@ -136,12 +141,15 @@ public class ReportService {
 
     // ---------- read ----------
 
-    /** All reports of a group with their versions. Group members and the coordinator may read them. */
+    /**
+     * All reports of a group with their versions. Group members, the supervisor allocated to the group (F12 review)
+     * and the coordinator may read them.
+     */
     @Transactional(readOnly = true)
     public List<ReportView> history(Long userId, Long groupId) {
         AppUser user = findUser(userId);
         findGroup(groupId);
-        requireMemberOrCoordinator(user, groupId);
+        requireGroupReader(user, groupId);
         return reports.findByGroup_Id(groupId).stream()
                 .sorted(Comparator.comparing(Report::getPhase))
                 .map(this::toView)
@@ -153,7 +161,7 @@ public class ReportService {
         AppUser user = findUser(userId);
         ReportVersion version = versions.findById(versionId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Version not found"));
-        requireMemberOrCoordinator(user, version.getReport().getGroup().getId());
+        requireGroupReader(user, version.getReport().getGroup().getId());
         if (kind == FileKind.REPORT) {
             return new DownloadFile(storage.load(version.getStorageKey()), version.getOriginalName());
         }
@@ -181,8 +189,13 @@ public class ReportService {
         }
     }
 
-    private void requireMemberOrCoordinator(AppUser user, Long groupId) {
+    /** Read access: the coordinator, a supervisor with an active allocation to the group, or a group member. */
+    private void requireGroupReader(AppUser user, Long groupId) {
         if (user.getRole() == Role.COORDINATOR) {
+            return;
+        }
+        if (user.getRole() == Role.SUPERVISOR
+                && allocations.existsByGroupIdAndSupervisorIdAndStatus(groupId, user.getId(), Allocation.Status.ACTIVE)) {
             return;
         }
         requireMember(user.getId(), groupId);
