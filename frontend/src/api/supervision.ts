@@ -25,6 +25,8 @@ export interface SupervisionRequest {
   createdAt: string;
   expiresAt: string;
   respondedAt: string | null;
+  topicPostId: number | null;
+  topicTitle: string | null;
 }
 
 export interface Allocation {

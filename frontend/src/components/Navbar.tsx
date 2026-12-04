@@ -18,9 +18,14 @@ export default function Navbar({ user, onLogout }: Props) {
         </Link>
         <div className="navbar-nav me-auto">
           {user && (
-            <NavLink to="/supervisors" className={linkClass}>
-              Supervisors
-            </NavLink>
+            <>
+              <NavLink to="/supervisors" className={linkClass}>
+                Supervisors
+              </NavLink>
+              <NavLink to="/topics" className={linkClass}>
+                Topics
+              </NavLink>
+            </>
           )}
           {user?.role === 'STUDENT' && (
             <>
@@ -48,6 +53,9 @@ export default function Navbar({ user, onLogout }: Props) {
               </NavLink>
               <NavLink to="/supervisor/capacity" className={linkClass}>
                 My Capacity
+              </NavLink>
+              <NavLink to="/supervisor/topics" className={linkClass}>
+                My Topics
               </NavLink>
               <NavLink to="/supervisor/progress" className={linkClass}>
                 Progress
@@ -87,4 +95,4 @@ export default function Navbar({ user, onLogout }: Props) {
       </div>
     </nav>
   );
-}
+}

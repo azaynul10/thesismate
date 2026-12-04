@@ -7,6 +7,7 @@ import HomePage from './pages/HomePage';
 import LoginPage, { AuthUser } from './pages/LoginPage';
 import MilestonesPage from './pages/MilestonesPage';
 import MyCapacityPage from './pages/MyCapacityPage';
+import MyTopicPostsPage from './pages/MyTopicPostsPage';
 import ReportsPage from './pages/ReportsPage';
 import StudentRecordsPage from './pages/StudentRecordsPage';
 import SubmissionWindowsPage from './pages/SubmissionWindowsPage';
@@ -14,6 +15,7 @@ import SupervisionPage from './pages/SupervisionPage';
 import SupervisorDirectoryPage from './pages/SupervisorDirectoryPage';
 import SupervisorProgressPage from './pages/SupervisorProgressPage';
 import SupervisorRequestsPage from './pages/SupervisorRequestsPage';
+import TopicBoardPage from './pages/TopicBoardPage';
 import WeeklyReportsPage from './pages/WeeklyReportsPage';
 
 export default function App() {
@@ -45,6 +47,14 @@ export default function App() {
           <Route
             path="/supervisors"
             element={<SupervisorDirectoryPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/topics"
+            element={<TopicBoardPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/supervisor/topics"
+            element={<MyTopicPostsPage user={user} authChecked={authChecked} />}
           />
           <Route
             path="/groups"
@@ -90,4 +100,4 @@ export default function App() {
       </main>
     </>
   );
-}
+}
