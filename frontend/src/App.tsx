@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router-dom';
 import { api } from './api/client';
 import Navbar from './components/Navbar';
 import ChairpersonPlacementsPage from './pages/ChairpersonPlacementsPage';
+import CoordinatorChangesPage from './pages/CoordinatorChangesPage';
 import GroupsPage from './pages/GroupsPage';
 import HomePage from './pages/HomePage';
 import LoginPage, { AuthUser } from './pages/LoginPage';
@@ -103,6 +104,10 @@ export default function App() {
           <Route
             path="/supervisor/requests"
             element={<SupervisorRequestsPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/coordinator/supervision-changes"
+            element={<CoordinatorChangesPage user={user} authChecked={authChecked} />}
           />
           <Route
             path="/milestones"

@@ -90,6 +90,9 @@ export default function Navbar({ user, onLogout }: Props) {
               <NavLink to="/coordinator/submission-windows" className={linkClass}>
                 Submission Windows
               </NavLink>
+              <NavLink to="/coordinator/supervision-changes" className={linkClass}>
+                Supervisor Changes
+              </NavLink>
             </>
           )}
         </div>
