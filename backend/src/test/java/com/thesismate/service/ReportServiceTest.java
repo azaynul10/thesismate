@@ -52,6 +52,7 @@ import com.thesismate.repository.AppUserRepository;
 import com.thesismate.repository.GroupMemberRepository;
 import com.thesismate.repository.PlagiarismReportRepository;
 import com.thesismate.repository.ReportRepository;
+import com.thesismate.repository.ProjectReleaseRepository;
 import com.thesismate.repository.ReportVersionRepository;
 import com.thesismate.repository.StudentGroupRepository;
 import com.thesismate.service.FileStorageService.StoredFile;
@@ -77,6 +78,7 @@ class ReportServiceTest {
     @Mock AllocationRepository allocations;
     @Mock SubmissionWindowService windows;
     @Mock FileStorageService storage;
+    @Mock ProjectReleaseRepository releases;
     @InjectMocks ReportService service;
 
     private AppUser student;
@@ -207,6 +209,79 @@ class ReportServiceTest {
         ArgumentCaptor<ReportVersion> saved = ArgumentCaptor.forClass(ReportVersion.class);
         verify(versions).save(saved.capture());
         assertTrue(saved.getValue().isLate());
+    }
+
+    @Test
+    void submit_projectWithoutRelease() {
+        ReflectionTestUtils.setField(group, "track", Track.PROJECT);
+        ResponseStatusException e = submitFails(new BigDecimal("12"));
+        assertEquals(409, e.getStatusCode().value());
+        assertTrue(e.getReason().contains("prototype release"));
+        verify(releases).existsByGroup_IdAndPhase(GROUP_ID, PHASE);
+        verify(storage, never()).store(any(), anyString());
+        verify(reports, never()).save(any(Report.class));
+        verify(versions, never()).save(any(ReportVersion.class));
+        verify(plagiarism, never()).save(any(PlagiarismReport.class));
+    }
+
+    @Test
+    void submit_projectWithOtherPhaseRelease() {
+        ReflectionTestUtils.setField(group, "track", Track.PROJECT);
+        when(releases.existsByGroup_IdAndPhase(GROUP_ID, Phase.FINAL)).thenReturn(true);
+        ResponseStatusException e = submitFails(new BigDecimal("12"));
+        assertEquals(409, e.getStatusCode().value());
+        assertTrue(e.getReason().contains("prototype release"));
+        verify(releases).existsByGroup_IdAndPhase(GROUP_ID, PHASE);
+        verify(storage, never()).store(any(), anyString());
+        verify(reports, never()).save(any(Report.class));
+        verify(versions, never()).save(any(ReportVersion.class));
+        verify(plagiarism, never()).save(any(PlagiarismReport.class));
+    }
+
+    @Test
+    void submit_projectWithOtherGroupRelease() {
+        ReflectionTestUtils.setField(group, "track", Track.PROJECT);
+        when(releases.existsByGroup_IdAndPhase(999L, PHASE)).thenReturn(true);
+        ResponseStatusException e = submitFails(new BigDecimal("12"));
+        assertEquals(409, e.getStatusCode().value());
+        assertTrue(e.getReason().contains("prototype release"));
+        verify(releases).existsByGroup_IdAndPhase(GROUP_ID, PHASE);
+        verify(storage, never()).store(any(), anyString());
+        verify(reports, never()).save(any(Report.class));
+        verify(versions, never()).save(any(ReportVersion.class));
+        verify(plagiarism, never()).save(any(PlagiarismReport.class));
+    }
+
+    @Test
+    void submit_projectWithMatchingRelease() {
+        ReflectionTestUtils.setField(group, "track", Track.PROJECT);
+        when(releases.existsByGroup_IdAndPhase(GROUP_ID, PHASE)).thenReturn(true);
+        assertEquals(ReportStatus.SUBMITTED, submit(new BigDecimal("12")).status());
+        verify(versions).save(any(ReportVersion.class));
+    }
+
+    @Test
+    void submit_thesisWithoutRelease() {
+        ReflectionTestUtils.setField(group, "track", Track.THESIS);
+        assertEquals(ReportStatus.SUBMITTED, submit(new BigDecimal("12")).status());
+        verify(versions).save(any(ReportVersion.class));
+        verify(releases, never()).existsByGroup_IdAndPhase(anyLong(), any());
+    }
+
+    @Test
+    void submit_internshipWithoutRelease() {
+        ReflectionTestUtils.setField(group, "track", Track.INTERNSHIP);
+        assertEquals(ReportStatus.SUBMITTED, submit(new BigDecimal("12")).status());
+        verify(versions).save(any(ReportVersion.class));
+        verify(releases, never()).existsByGroup_IdAndPhase(anyLong(), any());
+    }
+
+    @Test
+    void submit_projectWithReleaseStillChecksSimilarity() {
+        ReflectionTestUtils.setField(group, "track", Track.PROJECT);
+        when(releases.existsByGroup_IdAndPhase(GROUP_ID, PHASE)).thenReturn(true);
+        assertEquals(400, submitFails(new BigDecimal("20")).getStatusCode().value());
+        verify(storage, never()).store(any(), anyString());
     }
 
     // ---------- submit: Turnitin gate ----------
