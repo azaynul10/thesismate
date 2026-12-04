@@ -7,7 +7,11 @@ import HomePage from './pages/HomePage';
 import LoginPage, { AuthUser } from './pages/LoginPage';
 import MilestonesPage from './pages/MilestonesPage';
 import MyCapacityPage from './pages/MyCapacityPage';
+
+import ReleasesPage from './pages/ReleasesPage';
+
 import MyTopicPostsPage from './pages/MyTopicPostsPage';
+
 import ReportsPage from './pages/ReportsPage';
 import ReviewPage from './pages/ReviewPage';
 import StudentRecordsPage from './pages/StudentRecordsPage';
@@ -68,6 +72,10 @@ export default function App() {
           <Route
             path="/review"
             element={<ReviewPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/releases"
+            element={<ReleasesPage user={user} authChecked={authChecked} />}
           />
           <Route
             path="/supervisor/capacity"
