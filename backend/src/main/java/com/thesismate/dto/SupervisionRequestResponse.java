@@ -20,5 +20,7 @@ public record SupervisionRequestResponse(
         List<String> groupMembers,
         LocalDateTime createdAt,
         LocalDateTime expiresAt,
-        LocalDateTime respondedAt) {
+        LocalDateTime respondedAt,
+        Long topicPostId,
+        String topicTitle) {
 }

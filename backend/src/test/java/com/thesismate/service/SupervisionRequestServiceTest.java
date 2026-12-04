@@ -37,6 +37,7 @@ import com.thesismate.repository.AppUserRepository;
 import com.thesismate.repository.GroupMemberRepository;
 import com.thesismate.repository.StudentGroupRepository;
 import com.thesismate.repository.SupervisionRequestRepository;
+import com.thesismate.repository.TopicPostRepository;
 
 import jakarta.persistence.EntityManager;
 
@@ -53,6 +54,7 @@ class SupervisionRequestServiceTest {
     @Mock AllocationRepository allocations;
     @Mock SupervisorCapacityLookup lookup;
     @Mock EntityManager em;
+    @Mock TopicPostRepository topicPosts;
 
     private SupervisionRequestService service;
     private AppUser leader;
@@ -62,7 +64,7 @@ class SupervisionRequestServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new SupervisionRequestService(users, groups, members, requests, allocations, lookup, em);
+        service = new SupervisionRequestService(users, groups, members, requests, allocations, lookup, em, topicPosts);
         leader = person(1L, "20000001", Role.STUDENT);
         otherStudent = person(2L, "20000002", Role.STUDENT);
         supervisor = person(20L, null, Role.SUPERVISOR);

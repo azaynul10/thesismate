@@ -272,6 +272,11 @@ export default function SupervisionPage({ user, authChecked }: Props) {
                   </div>
                   <span className={`badge ${STATUS_CLASS[r.status]}`}>{r.status}</span>
                 </div>
+                {r.topicTitle && (
+                  <div className="small mt-1">
+                    Topic application: <strong>{r.topicTitle}</strong>
+                  </div>
+                )}
                 <p className="small mb-1 mt-2" style={{ whiteSpace: 'pre-wrap' }}>
                   {r.pitch}
                 </p>
