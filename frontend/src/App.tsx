@@ -2,16 +2,15 @@ import { useEffect, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { api } from './api/client';
 import Navbar from './components/Navbar';
+import ChairpersonPlacementsPage from './pages/ChairpersonPlacementsPage';
 import GroupsPage from './pages/GroupsPage';
 import HomePage from './pages/HomePage';
 import LoginPage, { AuthUser } from './pages/LoginPage';
 import MilestonesPage from './pages/MilestonesPage';
 import MyCapacityPage from './pages/MyCapacityPage';
-
-import ReleasesPage from './pages/ReleasesPage';
-
 import MyTopicPostsPage from './pages/MyTopicPostsPage';
-
+import PlacementPage from './pages/PlacementPage';
+import ReleasesPage from './pages/ReleasesPage';
 import ReportsPage from './pages/ReportsPage';
 import ReviewPage from './pages/ReviewPage';
 import StudentRecordsPage from './pages/StudentRecordsPage';
@@ -60,6 +59,14 @@ export default function App() {
           <Route
             path="/supervisor/topics"
             element={<MyTopicPostsPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/internship"
+            element={<PlacementPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/chairperson/placements"
+            element={<ChairpersonPlacementsPage user={user} authChecked={authChecked} />}
           />
           <Route
             path="/groups"
