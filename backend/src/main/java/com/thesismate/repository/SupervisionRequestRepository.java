@@ -27,4 +27,8 @@ public interface SupervisionRequestRepository extends JpaRepository<SupervisionR
             + "where r.topicPost.id in :ids and r.status = :status group by r.topicPost.id")
     List<Object[]> countPerTopicPost(@Param("ids") Collection<Long> ids,
                                      @Param("status") SupervisionRequest.Status status);
+
+    /** F3 workload: rows of [supervisorId, count] in one query. */
+    @Query("select r.supervisor.id, count(r) from SupervisionRequest r where r.status = :status group by r.supervisor.id")
+    List<Object[]> countPerSupervisor(@Param("status") SupervisionRequest.Status status);
 }

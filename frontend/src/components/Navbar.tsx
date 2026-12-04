@@ -32,6 +32,9 @@ export default function Navbar({ user, onLogout }: Props) {
               <NavLink to="/groups" end className={linkClass}>
                 My Group
               </NavLink>
+              <NavLink to="/groups/matches" className={linkClass}>
+                Matches
+              </NavLink>
               <NavLink to="/groups/supervision" className={linkClass}>
                 Supervision
               </NavLink>

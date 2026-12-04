@@ -5,6 +5,7 @@ import Navbar from './components/Navbar';
 import GroupsPage from './pages/GroupsPage';
 import HomePage from './pages/HomePage';
 import LoginPage, { AuthUser } from './pages/LoginPage';
+import MatchesPage from './pages/MatchesPage';
 import MilestonesPage from './pages/MilestonesPage';
 import MyCapacityPage from './pages/MyCapacityPage';
 import MyTopicPostsPage from './pages/MyTopicPostsPage';
@@ -56,6 +57,10 @@ export default function App() {
           <Route
             path="/supervisor/topics"
             element={<MyTopicPostsPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/groups/matches"
+            element={<MatchesPage user={user} authChecked={authChecked} />}
           />
           <Route
             path="/groups"
