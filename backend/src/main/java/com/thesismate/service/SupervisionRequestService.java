@@ -1,5 +1,6 @@
 package com.thesismate.service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -16,11 +17,13 @@ import com.thesismate.model.Role;
 import com.thesismate.model.StudentGroup;
 import com.thesismate.model.SupervisionRequest;
 import com.thesismate.model.SupervisorRole;
+import com.thesismate.model.TopicPost;
 import com.thesismate.repository.AllocationRepository;
 import com.thesismate.repository.AppUserRepository;
 import com.thesismate.repository.GroupMemberRepository;
 import com.thesismate.repository.StudentGroupRepository;
 import com.thesismate.repository.SupervisionRequestRepository;
+import com.thesismate.repository.TopicPostRepository;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
@@ -40,6 +43,7 @@ public class SupervisionRequestService {
     private final AllocationRepository allocations;
     private final SupervisorCapacityLookup lookup;
     private final EntityManager entityManager;
+    private final TopicPostRepository topicPosts;
 
     public SupervisionRequestService(AppUserRepository users,
                                      StudentGroupRepository groups,
@@ -47,19 +51,28 @@ public class SupervisionRequestService {
                                      SupervisionRequestRepository requests,
                                      AllocationRepository allocations,
                                      SupervisorCapacityLookup lookup,
-                                     EntityManager entityManager) {
+                                     EntityManager entityManager,
+                                     TopicPostRepository topicPosts) {
         this.users = users;
         this.groups = groups;
         this.members = members;
         this.requests = requests;
         this.allocations = allocations;
         this.lookup = lookup;
-        this.entityManager = entityManager;;
+        this.entityManager = entityManager;
+        this.topicPosts = topicPosts;
     }
 
     @Transactional
     public SupervisionRequestResponse sendRequest(Long userId, Long groupId, Long supervisorId,
                                                   SupervisorRole role, String pitch) {
+        return sendRequest(userId, groupId, supervisorId, role, pitch, null);
+    }
+
+    /** Same as a normal pitch, but when topicPostId is set the request is an application to that F5 post. */
+    @Transactional
+    public SupervisionRequestResponse sendRequest(Long userId, Long groupId, Long supervisorId,
+                                                  SupervisorRole role, String pitch, Long topicPostId) {
         // Lock the group so two clicks at once cannot slip past the "3 pending" limit.
         StudentGroup group = groups.findByIdForUpdate(groupId)
                 .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Group not found"));
@@ -101,11 +114,19 @@ public class SupervisionRequestService {
         if (used >= lookup.capacityFor(supervisorId, group.getSemester())) {
             throw error(HttpStatus.CONFLICT, "This supervisor has no free slots this semester");
         }
+        TopicPost topic = topicPostId == null ? null : lockTopic(topicPostId);
+        if (topic != null) {
+            requireTopicMatches(topic, group, supervisorId, role);
+            requireTopicOpenForApplications(topic);
+        }
 
-        SupervisionRequest saved = requests.save(new SupervisionRequest(
+        SupervisionRequest request = new SupervisionRequest(
                 group, supervisor, role, pitch.trim(), group.getLeader(),
-                LocalDateTime.now().plusDays(REQUEST_VALIDITY_DAYS)));
-        return toResponse(saved);
+                LocalDateTime.now().plusDays(REQUEST_VALIDITY_DAYS));
+        if (topic != null) {
+            request.linkTopic(topic);
+        }
+        return toResponse(requests.save(request));
     }
 
     @Transactional
@@ -197,9 +218,34 @@ public class SupervisionRequestService {
         if (used >= lookup.capacityFor(userId, group.getSemester())) {
             throw error(HttpStatus.CONFLICT, "You have no free slots this semester");
         }
+        // F5: topic er application hole, post er position o lock kore check kori
+        TopicPost topic = request.getTopicPost() == null ? null : lockTopic(request.getTopicPost().getId());
+        long topicAccepted = 0;
+        if (topic != null) {
+            if (topic.getStatus() == TopicPost.Status.CLOSED) {
+                throw error(HttpStatus.CONFLICT, "This topic post was closed");
+            }
+            topicAccepted = requests.countByTopicPostIdAndStatus(topic.getId(), SupervisionRequest.Status.ACCEPTED);
+            if (topicAccepted >= topic.getPositions()) {
+                throw error(HttpStatus.CONFLICT, "All positions on this topic are already taken");
+            }
+        }
 
         allocations.save(new Allocation(group, request.getSupervisor(), role, group.getSemester(), request));
         request.accept();
+
+        if (topic != null) {
+            topic.syncFilled(topicAccepted + 1);
+            if (topic.getStatus() == TopicPost.Status.FILLED) {
+                // post full, baki pending application gula withdraw
+                for (SupervisionRequest other : requests.findByTopicPostIdAndStatus(
+                        topic.getId(), SupervisionRequest.Status.PENDING)) {
+                    if (!other.getId().equals(request.getId())) {
+                        other.withdraw();
+                    }
+                }
+            }
+        }
 
         if (roleCount + 1 >= MAX_PER_ROLE) {
             for (SupervisionRequest other : requests.findByGroupIdAndStatus(
@@ -251,6 +297,41 @@ public class SupervisionRequestService {
         }
     }
 
+    private TopicPost lockTopic(Long topicPostId) {
+        return topicPosts.findByIdForUpdate(topicPostId)
+                .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Topic post not found"));
+    }
+
+    private void requireTopicMatches(TopicPost topic, StudentGroup group, Long supervisorId, SupervisorRole role) {
+        if (!topic.getSupervisor().getId().equals(supervisorId)) {
+            throw error(HttpStatus.BAD_REQUEST, "This topic belongs to a different supervisor");
+        }
+        if (role != SupervisorRole.SUPERVISOR) {
+            throw error(HttpStatus.BAD_REQUEST, "A topic application asks the author to be the main supervisor");
+        }
+        if (topic.getTrack() != group.getTrack()) {
+            throw error(HttpStatus.BAD_REQUEST, "This topic is for the " + topic.getTrack()
+                    + " track, your group is " + group.getTrack());
+        }
+        if (!topic.getSemester().equals(group.getSemester())) {
+            throw error(HttpStatus.BAD_REQUEST, "This topic is for " + topic.getSemester()
+                    + ", your group is registered for " + group.getSemester());
+        }
+    }
+
+    private void requireTopicOpenForApplications(TopicPost topic) {
+        if (topic.getStatus() == TopicPost.Status.CLOSED) {
+            throw error(HttpStatus.CONFLICT, "This topic post is closed");
+        }
+        if (topic.isPastDeadline(LocalDate.now())) {
+            throw error(HttpStatus.CONFLICT, "The application deadline for this topic has passed");
+        }
+        long accepted = requests.countByTopicPostIdAndStatus(topic.getId(), SupervisionRequest.Status.ACCEPTED);
+        if (topic.getStatus() == TopicPost.Status.FILLED || accepted >= topic.getPositions()) {
+            throw error(HttpStatus.CONFLICT, "All positions on this topic are already taken");
+        }
+    }
+
     private String roleLabel(SupervisorRole role) {
         return role == SupervisorRole.CO_SUPERVISOR ? "co-supervisor" : "supervisor";
     }
@@ -263,7 +344,9 @@ public class SupervisionRequestService {
                 r.getId(), r.getGroup().getId(), r.getGroup().getTrack(), r.getGroup().getSemester(),
                 r.getSupervisor().getId(), r.getSupervisor().getFullName(), r.getSupervisorRole(),
                 r.getPitch(), r.getStatus().name(), r.getRejectionReason(), memberNames,
-                r.getCreatedAt(), r.getExpiresAt(), r.getRespondedAt());
+                r.getCreatedAt(), r.getExpiresAt(), r.getRespondedAt(),
+                r.getTopicPost() == null ? null : r.getTopicPost().getId(),
+                r.getTopicPost() == null ? null : r.getTopicPost().getTitle());
     }
 
     private AllocationResponse toAllocationResponse(Allocation a) {

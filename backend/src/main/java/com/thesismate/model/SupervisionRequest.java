@@ -61,6 +61,11 @@ public class SupervisionRequest {
     @Column(name = "responded_at")
     private LocalDateTime respondedAt;
 
+    /** F5: set when the group applied to a topic post instead of sending a free pitch. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "topic_post_id")
+    private TopicPost topicPost;
+
     protected SupervisionRequest() {
     }
 
@@ -79,6 +84,10 @@ public class SupervisionRequest {
         if (createdAt == null) {
             createdAt = LocalDateTime.now();
         }
+    }
+
+    public void linkTopic(TopicPost post) {
+        this.topicPost = post;
     }
 
     public void accept() {
@@ -117,4 +126,5 @@ public class SupervisionRequest {
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getExpiresAt() { return expiresAt; }
     public LocalDateTime getRespondedAt() { return respondedAt; }
+    public TopicPost getTopicPost() { return topicPost; }
 }

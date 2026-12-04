@@ -149,6 +149,11 @@ export default function SupervisorRequestsPage({ user, authChecked }: Props) {
                         as {ROLE_LABELS[r.role]}
                       </span>
                     </div>
+                    {r.topicTitle && (
+                      <div className="small mt-1">
+                        Applying for your topic: <strong>{r.topicTitle}</strong>
+                      </div>
+                    )}
                     <div className="small text-secondary mt-1">
                       Members: {memberList(r.groupMembers)}
                     </div>
