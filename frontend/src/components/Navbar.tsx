@@ -44,6 +44,9 @@ export default function Navbar({ user, onLogout }: Props) {
               <NavLink to="/weekly-reports" className={linkClass}>
                 Weekly Reports
               </NavLink>
+              <NavLink to="/internship" className={linkClass}>
+                Internship
+              </NavLink>
             </>
           )}
           {user?.role === 'SUPERVISOR' && (
@@ -61,6 +64,11 @@ export default function Navbar({ user, onLogout }: Props) {
                 Progress
               </NavLink>
             </>
+          )}
+          {user?.role === 'CHAIRPERSON' && (
+            <NavLink to="/chairperson/placements" className={linkClass}>
+              Placements
+            </NavLink>
           )}
           {user?.role === 'COORDINATOR' && (
             <>
