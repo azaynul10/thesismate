@@ -10,6 +10,7 @@ import LoginPage, { AuthUser } from './pages/LoginPage';
 import MilestonesPage from './pages/MilestonesPage';
 import MyCapacityPage from './pages/MyCapacityPage';
 import MyTopicPostsPage from './pages/MyTopicPostsPage';
+import NotificationsPage from './pages/NotificationsPage';
 import PlacementPage from './pages/PlacementPage';
 import ReleasesPage from './pages/ReleasesPage';
 import ReportsPage from './pages/ReportsPage';
@@ -120,6 +121,10 @@ export default function App() {
           <Route
             path="/supervisor/progress"
             element={<SupervisorProgressPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/notifications"
+            element={<NotificationsPage user={user} authChecked={authChecked} />}
           />
         </Routes>
       </main>

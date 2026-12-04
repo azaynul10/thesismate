@@ -21,6 +21,7 @@ import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -56,6 +57,7 @@ class SupervisionTopicApplicationTest {
     @Mock SupervisorCapacityLookup lookup;
     @Mock EntityManager em;
     @Mock TopicPostRepository topicPosts;
+    @Mock ApplicationEventPublisher events;
 
     private SupervisionRequestService service;
     private AppUser leader;
@@ -65,7 +67,8 @@ class SupervisionTopicApplicationTest {
 
     @BeforeEach
     void setUp() {
-        service = new SupervisionRequestService(users, groups, members, requests, allocations, lookup, em, topicPosts);
+        service = new SupervisionRequestService(users, groups, members, requests, allocations, lookup, em,
+                topicPosts, events);
         leader = person(1L, Role.STUDENT);
         supervisor = person(20L, Role.SUPERVISOR);
         group = new StudentGroup(Track.THESIS, SEMESTER, leader);

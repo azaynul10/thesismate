@@ -8,6 +8,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -15,16 +16,19 @@ import org.junit.jupiter.api.function.Executable;
 import org.mockito.ArgumentCaptor;
 import static org.mockito.ArgumentMatchers.any;
 import org.mockito.Mock;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.thesismate.dto.SupervisionChangeResponse;
+import com.thesismate.event.NotificationRequestedEvent;
 import com.thesismate.model.Allocation;
 import com.thesismate.model.AppUser;
 import com.thesismate.model.GroupMember;
@@ -37,6 +41,7 @@ import com.thesismate.model.Track;
 import com.thesismate.repository.AllocationRepository;
 import com.thesismate.repository.AppUserRepository;
 import com.thesismate.repository.GroupMemberRepository;
+import com.thesismate.repository.RoleLookupRepository;
 import com.thesismate.repository.StudentGroupRepository;
 import com.thesismate.repository.SupervisionChangeRequestRepository;
 
@@ -60,6 +65,8 @@ class SupervisionChangeServiceTest {
     @Mock AllocationRepository allocations;
     @Mock SupervisorCapacityLookup lookup;
     @Mock EntityManager em;
+    @Mock ApplicationEventPublisher events;
+    @Mock RoleLookupRepository roles;
 
     private SupervisionChangeService service;
     private AppUser leader;
@@ -72,7 +79,7 @@ class SupervisionChangeServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new SupervisionChangeService(users, groups, members, changes, allocations, lookup, em);
+        service = new SupervisionChangeService(users, groups, members, changes, allocations, lookup, em, events, roles);
         leader = person(1L, "20000001", Role.STUDENT);
         otherStudent = person(2L, "20000002", Role.STUDENT);
         currentSupervisor = person(20L, null, Role.SUPERVISOR);
@@ -98,6 +105,7 @@ class SupervisionChangeServiceTest {
         when(lookup.capacityFor(21L, SEMESTER)).thenReturn(2);
         when(members.findByGroupIdAndActiveTrue(10L)).thenReturn(List.of(new GroupMember(group, leader)));
         when(changes.save(any(SupervisionChangeRequest.class))).thenAnswer(i -> i.getArgument(0));
+        when(roles.findByRole(Role.COORDINATOR)).thenReturn(List.of(coordinator));
     }
 
     private AppUser person(long id, String studentId, Role role) {
@@ -382,5 +390,53 @@ class SupervisionChangeServiceTest {
         SupervisionChangeRequest c = change(PENDING_COORDINATOR);
         when(changes.findByStatusOrderByCreatedAtAsc(PENDING_COORDINATOR)).thenReturn(List.of(c));
         assertEquals(1, service.getPendingForCoordinator().size());
+    }
+
+    // ---- notifications (F10) ----
+
+    private List<Long> notifiedRecipients() {
+        ArgumentCaptor<NotificationRequestedEvent> captor = ArgumentCaptor.forClass(NotificationRequestedEvent.class);
+        verify(events, atLeastOnce()).publishEvent(captor.capture());
+        return captor.getAllValues().stream().map(NotificationRequestedEvent::recipientId).toList();
+    }
+
+    @Test
+    void askingForAChangeNotifiesTheNewSupervisor() {
+        service.create(1L, 10L, 60L, 21L, "Not a good fit");
+        assertEquals(List.of(21L), notifiedRecipients());
+    }
+
+    @Test
+    void theSupervisorsAgreementNotifiesTheCoordinatorAndTheGroup() {
+        change(PENDING_SUPERVISOR);
+        service.supervisorAccept(21L, 70L);
+        List<Long> recipients = notifiedRecipients();
+        assertTrue(recipients.contains(40L));
+        assertTrue(recipients.contains(1L));
+    }
+
+    @Test
+    void theSupervisorsRefusalNotifiesTheGroup() {
+        change(PENDING_SUPERVISOR);
+        service.supervisorReject(21L, 70L, "I am at my limit");
+        assertEquals(List.of(1L), notifiedRecipients());
+    }
+
+    @Test
+    void approvalNotifiesTheGroupAndBothSupervisors() {
+        change(PENDING_COORDINATOR);
+        service.approve(40L, 70L);
+        List<Long> recipients = notifiedRecipients();
+        assertTrue(recipients.contains(1L));
+        assertTrue(recipients.contains(21L));
+        assertTrue(recipients.contains(20L));
+    }
+
+    @Test
+    void aFailedApprovalNotifiesNobody() {
+        change(PENDING_COORDINATOR);
+        newSupervisorIsFull();
+        assertStatus(409, () -> service.approve(40L, 70L));
+        verify(events, never()).publishEvent(any(Object.class));
     }
 }
