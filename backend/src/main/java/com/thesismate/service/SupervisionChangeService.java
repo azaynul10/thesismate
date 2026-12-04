@@ -3,20 +3,25 @@ package com.thesismate.service;
 import java.util.EnumSet;
 import java.util.List;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.thesismate.dto.SupervisionChangeResponse;
+import com.thesismate.event.NotificationRequestedEvent;
 import com.thesismate.model.Allocation;
 import com.thesismate.model.AppUser;
+import com.thesismate.model.NotificationType;
 import com.thesismate.model.Role;
 import com.thesismate.model.StudentGroup;
 import com.thesismate.model.SupervisionChangeRequest;
+import com.thesismate.model.SupervisorRole;
 import com.thesismate.repository.AllocationRepository;
 import com.thesismate.repository.AppUserRepository;
 import com.thesismate.repository.GroupMemberRepository;
+import com.thesismate.repository.RoleLookupRepository;
 import com.thesismate.repository.StudentGroupRepository;
 import com.thesismate.repository.SupervisionChangeRequestRepository;
 
@@ -26,7 +31,8 @@ import jakarta.persistence.LockModeType;
 /**
  * F8: a group asks to replace one of its supervisors. The proposed supervisor agrees first, then the
  * coordinator decides. Approval ends the old allocation and creates the new one in a single transaction;
- * the old allocation is kept as history so F1's slot counts stay correct.
+ * the old allocation is kept as history so F1's slot counts stay correct. F10: every step notifies the
+ * people involved.
  */
 @Service
 public class SupervisionChangeService {
@@ -42,6 +48,8 @@ public class SupervisionChangeService {
     private final AllocationRepository allocations;
     private final SupervisorCapacityLookup lookup;
     private final EntityManager entityManager;
+    private final ApplicationEventPublisher events;
+    private final RoleLookupRepository roles;
 
     public SupervisionChangeService(AppUserRepository users,
                                     StudentGroupRepository groups,
@@ -49,7 +57,9 @@ public class SupervisionChangeService {
                                     SupervisionChangeRequestRepository changes,
                                     AllocationRepository allocations,
                                     SupervisorCapacityLookup lookup,
-                                    EntityManager entityManager) {
+                                    EntityManager entityManager,
+                                    ApplicationEventPublisher events,
+                                    RoleLookupRepository roles) {
         this.users = users;
         this.groups = groups;
         this.members = members;
@@ -57,6 +67,8 @@ public class SupervisionChangeService {
         this.allocations = allocations;
         this.lookup = lookup;
         this.entityManager = entityManager;
+        this.events = events;
+        this.roles = roles;
     }
 
     @Transactional
@@ -97,7 +109,13 @@ public class SupervisionChangeService {
 
         SupervisionChangeRequest change = new SupervisionChangeRequest(
                 group, allocation, newSupervisor, reason.trim(), group.getLeader());
-        return toResponse(changes.save(change));
+        SupervisionChangeRequest saved = changes.save(change);
+
+        tell(newSupervisor.getId(), "Supervisor change request",
+                describe(group) + " asks you to take over from " + allocation.getSupervisor().getFullName()
+                        + " as " + roleText(allocation.getSupervisorRole()) + ". Please agree or decline.",
+                "/supervisor/requests");
+        return toResponse(saved);
     }
 
     @Transactional
@@ -109,7 +127,16 @@ public class SupervisionChangeService {
         if (!change.getStatus().isOpen()) {
             throw error(HttpStatus.CONFLICT, statusMessage(change));
         }
+        boolean waitingForCoordinator = change.getStatus() == SupervisionChangeRequest.Status.PENDING_COORDINATOR;
         change.withdraw();
+
+        String text = describe(change.getGroup()) + " withdrew its request to replace "
+                + change.getAllocation().getSupervisor().getFullName() + " with "
+                + change.getNewSupervisor().getFullName() + ".";
+        tell(change.getNewSupervisor().getId(), "Change request withdrawn", text, "/supervisor/requests");
+        if (waitingForCoordinator) {
+            tellCoordinators("Change request withdrawn", text);
+        }
         return toResponse(change);
     }
 
@@ -122,6 +149,13 @@ public class SupervisionChangeService {
         requireAllocationActive(change);
         checkNewSupervisor(userId, change.getGroup());
         change.supervisorAccept();
+
+        String newName = change.getNewSupervisor().getFullName();
+        String currentName = change.getAllocation().getSupervisor().getFullName();
+        tellCoordinators("Supervisor change awaiting decision",
+                newName + " agreed to replace " + currentName + " for a " + describe(change.getGroup()) + ".");
+        tellGroup(change.getGroup(), "New supervisor agreed",
+                newName + " agreed to your change request. The coordinator decides next.");
         return toResponse(change);
     }
 
@@ -132,6 +166,9 @@ public class SupervisionChangeService {
         requireReason(reason);
         requireStatus(change, SupervisionChangeRequest.Status.PENDING_SUPERVISOR);
         change.supervisorReject(reason);
+
+        tellGroup(change.getGroup(), "Change request declined",
+                change.getNewSupervisor().getFullName() + " declined your change request: " + reason.trim());
         return toResponse(change);
     }
 
@@ -161,10 +198,22 @@ public class SupervisionChangeService {
         requireAllocationActive(change);
         checkNewSupervisor(newSupervisorId, group);
 
+        AppUser oldSupervisor = change.getAllocation().getSupervisor();
         change.getAllocation().end();
         change.approve(coordinator);
         allocations.save(Allocation.fromChange(group, change.getNewSupervisor(),
                 change.getSupervisorRole(), group.getSemester(), change));
+
+        String newName = change.getNewSupervisor().getFullName();
+        String role = roleText(change.getSupervisorRole());
+        tellGroup(group, "Supervisor change approved",
+                newName + " is now your " + role + ", replacing " + oldSupervisor.getFullName() + ".");
+        tell(newSupervisorId, "New group assigned",
+                "A " + describe(group) + " was assigned to you, replacing " + oldSupervisor.getFullName() + ".",
+                "/supervisor/requests");
+        tell(oldSupervisor.getId(), "Group reassigned",
+                "Your " + describe(group) + " now has " + newName + " as " + role + " instead of you.",
+                "/supervisor/requests");
         return toResponse(change);
     }
 
@@ -175,6 +224,15 @@ public class SupervisionChangeService {
         SupervisionChangeRequest change = lockedChange(changeId);
         requireStatus(change, SupervisionChangeRequest.Status.PENDING_COORDINATOR);
         change.coordinatorReject(coordinator, reason);
+
+        String currentName = change.getAllocation().getSupervisor().getFullName();
+        String newName = change.getNewSupervisor().getFullName();
+        tellGroup(change.getGroup(), "Change request rejected",
+                "The coordinator rejected your request to replace " + currentName + " with " + newName
+                        + ": " + reason.trim());
+        tell(change.getNewSupervisor().getId(), "Change request closed",
+                "The coordinator rejected the change for a " + describe(change.getGroup()) + ".",
+                "/supervisor/requests");
         return toResponse(change);
     }
 
@@ -218,6 +276,31 @@ public class SupervisionChangeService {
         if (used >= lookup.capacityFor(supervisorId, group.getSemester())) {
             throw error(HttpStatus.CONFLICT, "This supervisor has no free slots this semester");
         }
+    }
+
+    private void tell(Long recipientId, String title, String message, String link) {
+        events.publishEvent(new NotificationRequestedEvent(
+                recipientId, NotificationType.SUPERVISION_CHANGE, title, message, link));
+    }
+
+    private void tellGroup(StudentGroup group, String title, String message) {
+        for (var m : members.findByGroupIdAndActiveTrue(group.getId())) {
+            tell(m.getMember().getId(), title, message, "/groups/supervision");
+        }
+    }
+
+    private void tellCoordinators(String title, String message) {
+        for (AppUser coordinator : roles.findByRole(Role.COORDINATOR)) {
+            tell(coordinator.getId(), title, message, "/coordinator/supervision-changes");
+        }
+    }
+
+    private String describe(StudentGroup group) {
+        return group.getTrack() + " group (" + group.getSemester() + ")";
+    }
+
+    private String roleText(SupervisorRole role) {
+        return role == SupervisorRole.CO_SUPERVISOR ? "co-supervisor" : "supervisor";
     }
 
     private SupervisionChangeRequest lockedChange(Long changeId) {
