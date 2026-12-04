@@ -36,6 +36,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.thesismate.dto.ReportView;
+import com.thesismate.model.Allocation;
 import com.thesismate.model.AppUser;
 import com.thesismate.model.GroupMember;
 import com.thesismate.model.Phase;
@@ -46,6 +47,7 @@ import com.thesismate.model.ReportVersion;
 import com.thesismate.model.Role;
 import com.thesismate.model.StudentGroup;
 import com.thesismate.model.Track;
+import com.thesismate.repository.AllocationRepository;
 import com.thesismate.repository.AppUserRepository;
 import com.thesismate.repository.GroupMemberRepository;
 import com.thesismate.repository.PlagiarismReportRepository;
@@ -72,6 +74,7 @@ class ReportServiceTest {
     @Mock StudentGroupRepository groups;
     @Mock GroupMemberRepository members;
     @Mock AppUserRepository users;
+    @Mock AllocationRepository allocations;
     @Mock SubmissionWindowService windows;
     @Mock FileStorageService storage;
     @InjectMocks ReportService service;
@@ -418,6 +421,31 @@ class ReportServiceTest {
         assertEquals(404, e.getStatusCode().value());
     }
 
+    @Test
+    void history_allocatedSupervisor_seesTheReports() {
+        AppUser supervisor = user(11L, "Supervisor Eleven", Role.SUPERVISOR);
+        when(users.findById(11L)).thenReturn(Optional.of(supervisor));
+        when(allocations.existsByGroupIdAndSupervisorIdAndStatus(GROUP_ID, 11L, Allocation.Status.ACTIVE))
+                .thenReturn(true);
+        Report r = new Report(group, PHASE);
+        when(reports.findByGroup_Id(GROUP_ID)).thenReturn(List.of(r));
+
+        assertEquals(1, service.history(11L, GROUP_ID).size());
+    }
+
+    @Test
+    void history_supervisorWithoutAllocation_is403() {
+        AppUser supervisor = user(12L, "Supervisor Twelve", Role.SUPERVISOR);
+        when(users.findById(12L)).thenReturn(Optional.of(supervisor));
+        when(allocations.existsByGroupIdAndSupervisorIdAndStatus(GROUP_ID, 12L, Allocation.Status.ACTIVE))
+                .thenReturn(false);
+
+        ResponseStatusException e = assertThrows(ResponseStatusException.class,
+                () -> service.history(12L, GROUP_ID));
+
+        assertEquals(403, e.getStatusCode().value());
+    }
+
     // ---------- download ----------
 
     private ReportVersion storedVersion() {
@@ -466,6 +494,20 @@ class ReportServiceTest {
 
         assertEquals(403, e.getStatusCode().value());
         verify(storage, never()).load(anyString());
+    }
+
+    @Test
+    void download_allocatedSupervisor_canReadTheReportFile() {
+        storedVersion();
+        AppUser supervisor = user(11L, "Supervisor Eleven", Role.SUPERVISOR);
+        when(users.findById(11L)).thenReturn(Optional.of(supervisor));
+        when(allocations.existsByGroupIdAndSupervisorIdAndStatus(GROUP_ID, 11L, Allocation.Status.ACTIVE))
+                .thenReturn(true);
+
+        DownloadFile file = service.download(11L, 50L, FileKind.REPORT);
+
+        assertEquals("report-v1.pdf", file.fileName());
+        verify(storage).load("report-key-1.pdf");
     }
 
     @Test
