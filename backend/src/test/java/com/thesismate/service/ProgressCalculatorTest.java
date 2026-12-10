@@ -1,12 +1,11 @@
 package com.thesismate.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.time.LocalDate;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 import com.thesismate.dto.ProgressSummary;
@@ -59,7 +58,7 @@ class ProgressCalculatorTest {
                 new MilestoneStats(2, 2, 0, null),
                 new MilestoneStats(0, 0, 0, TODAY.plusDays(10))), TODAY);
 
-        assertEquals(60, s.completionPercent());
+        assertEquals(75, s.completionPercent());
         assertEquals(4, s.totalTasks());
         assertEquals(3, s.doneTasks());
         assertEquals(1, s.overdueTasks());

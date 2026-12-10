@@ -16,7 +16,10 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
-/** F7: a supervisor (or co-supervisor) assigned to a group. Created only when a request is accepted. */
+/**
+ * F7: a supervisor (or co-supervisor) assigned to a group. Created when a request is accepted, or by F8
+ * when a supervisor change is approved (then changeRequest is set and request is empty).
+ */
 @Entity
 @Table(name = "allocation")
 public class Allocation {
@@ -46,9 +49,14 @@ public class Allocation {
     @Column(nullable = false, length = 20)
     private Status status = Status.ACTIVE;
 
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "request_id", nullable = false, unique = true)
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "request_id", unique = true)
     private SupervisionRequest request;
+
+    /** F8: set instead of request when the allocation was created by a supervisor change. */
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "change_request_id", unique = true)
+    private SupervisionChangeRequest changeRequest;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
@@ -63,6 +71,18 @@ public class Allocation {
         this.supervisorRole = supervisorRole;
         this.semester = semester;
         this.request = request;
+    }
+
+    /** F8: the allocation that replaces an ended one when a supervisor change is approved. */
+    public static Allocation fromChange(StudentGroup group, AppUser supervisor, SupervisorRole supervisorRole,
+                                        String semester, SupervisionChangeRequest changeRequest) {
+        Allocation allocation = new Allocation();
+        allocation.group = group;
+        allocation.supervisor = supervisor;
+        allocation.supervisorRole = supervisorRole;
+        allocation.semester = semester;
+        allocation.changeRequest = changeRequest;
+        return allocation;
     }
 
     @PrePersist
@@ -83,5 +103,6 @@ public class Allocation {
     public String getSemester() { return semester; }
     public Status getStatus() { return status; }
     public SupervisionRequest getRequest() { return request; }
+    public SupervisionChangeRequest getChangeRequest() { return changeRequest; }
     public LocalDateTime getCreatedAt() { return createdAt; }
 }

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { api } from './api/client';
 import Navbar from './components/Navbar';
+import ChairpersonPlacementsPage from './pages/ChairpersonPlacementsPage';
+import CoordinatorChangesPage from './pages/CoordinatorChangesPage';
 import GroupsPage from './pages/GroupsPage';
 import HomePage from './pages/HomePage';
 import LoginPage, { AuthUser } from './pages/LoginPage';
@@ -9,6 +11,9 @@ import MatchesPage from './pages/MatchesPage';
 import MilestonesPage from './pages/MilestonesPage';
 import MyCapacityPage from './pages/MyCapacityPage';
 import MyTopicPostsPage from './pages/MyTopicPostsPage';
+import NotificationsPage from './pages/NotificationsPage';
+import PlacementPage from './pages/PlacementPage';
+import ReleasesPage from './pages/ReleasesPage';
 import ReportsPage from './pages/ReportsPage';
 import ReviewPage from './pages/ReviewPage';
 import StudentRecordsPage from './pages/StudentRecordsPage';
@@ -59,6 +64,14 @@ export default function App() {
             element={<MyTopicPostsPage user={user} authChecked={authChecked} />}
           />
           <Route
+            path="/internship"
+            element={<PlacementPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/chairperson/placements"
+            element={<ChairpersonPlacementsPage user={user} authChecked={authChecked} />}
+          />
+          <Route
             path="/groups/matches"
             element={<MatchesPage user={user} authChecked={authChecked} />}
           />
@@ -73,6 +86,10 @@ export default function App() {
           <Route
             path="/review"
             element={<ReviewPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/releases"
+            element={<ReleasesPage user={user} authChecked={authChecked} />}
           />
           <Route
             path="/supervisor/capacity"
@@ -95,6 +112,10 @@ export default function App() {
             element={<SupervisorRequestsPage user={user} authChecked={authChecked} />}
           />
           <Route
+            path="/coordinator/supervision-changes"
+            element={<CoordinatorChangesPage user={user} authChecked={authChecked} />}
+          />
+          <Route
             path="/milestones"
             element={<MilestonesPage user={user} authChecked={authChecked} />}
           />
@@ -105,6 +126,10 @@ export default function App() {
           <Route
             path="/supervisor/progress"
             element={<SupervisorProgressPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/notifications"
+            element={<NotificationsPage user={user} authChecked={authChecked} />}
           />
         </Routes>
       </main>

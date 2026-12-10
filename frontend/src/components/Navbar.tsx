@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom';
 import { AuthUser } from '../pages/LoginPage';
+import NotificationBell from './NotificationBell';
 
 interface Props {
   user: AuthUser | null;
@@ -44,11 +45,17 @@ export default function Navbar({ user, onLogout }: Props) {
               <NavLink to="/review" className={linkClass}>
                 Review
               </NavLink>
+              <NavLink to="/releases" className={linkClass}>
+                Releases
+              </NavLink>
               <NavLink to="/milestones" className={linkClass}>
                 Milestones
               </NavLink>
               <NavLink to="/weekly-reports" className={linkClass}>
                 Weekly Reports
+              </NavLink>
+              <NavLink to="/internship" className={linkClass}>
+                Internship
               </NavLink>
             </>
           )}
@@ -69,7 +76,15 @@ export default function Navbar({ user, onLogout }: Props) {
               <NavLink to="/review" className={linkClass}>
                 Review
               </NavLink>
+              <NavLink to="/releases" className={linkClass}>
+                Releases
+              </NavLink>
             </>
+          )}
+          {user?.role === 'CHAIRPERSON' && (
+            <NavLink to="/chairperson/placements" className={linkClass}>
+              Placements
+            </NavLink>
           )}
           {user?.role === 'COORDINATOR' && (
             <>
@@ -79,12 +94,16 @@ export default function Navbar({ user, onLogout }: Props) {
               <NavLink to="/coordinator/submission-windows" className={linkClass}>
                 Submission Windows
               </NavLink>
+              <NavLink to="/coordinator/supervision-changes" className={linkClass}>
+                Supervisor Changes
+              </NavLink>
             </>
           )}
         </div>
         <div className="d-flex align-items-center gap-2">
           {user ? (
             <>
+              <NotificationBell />
               <span className="small text-secondary d-none d-sm-inline">
                 {user.fullName}
               </span>

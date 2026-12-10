@@ -12,6 +12,7 @@ import {
   supervisionApi,
 } from '../api/supervision';
 import { AuthUser } from './LoginPage';
+import SupervisionChangeSection from './SupervisionChangeSection';
 
 interface Props {
   user: AuthUser | null;
@@ -162,7 +163,7 @@ export default function SupervisionPage({ user, authChecked }: Props) {
         )}
         {notice && <div className="alert alert-success">{notice}</div>}
       </div>
-
+      
       <div className="tm-card p-4 mb-4">
         <h2 className="h5 mb-3">Your supervisors</h2>
         {allocations.length === 0 ? (
@@ -257,6 +258,14 @@ export default function SupervisionPage({ user, authChecked }: Props) {
         </p>
       )}
 
+      <SupervisionChangeSection
+        group={group}
+        allocations={allocations}
+        supervisors={supervisors}
+        isLeader={isLeader}
+        onChanged={() => void load()}
+      />
+      
       <div className="tm-card p-4">
         <h2 className="h5 mb-3">Requests</h2>
         {requests.length === 0 ? (

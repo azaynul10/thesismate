@@ -27,6 +27,10 @@ import com.thesismate.repository.TopicPostRepository;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
+import org.springframework.context.ApplicationEventPublisher;
+import com.thesismate.event.NotificationRequestedEvent;
+import com.thesismate.model.NotificationType;
+
 
 /** F7: groups pitch supervisors; supervisors reject or accept. */
 @Service
@@ -44,6 +48,7 @@ public class SupervisionRequestService {
     private final SupervisorCapacityLookup lookup;
     private final EntityManager entityManager;
     private final TopicPostRepository topicPosts;
+    private final ApplicationEventPublisher events;
 
     public SupervisionRequestService(AppUserRepository users,
                                      StudentGroupRepository groups,
@@ -52,7 +57,8 @@ public class SupervisionRequestService {
                                      AllocationRepository allocations,
                                      SupervisorCapacityLookup lookup,
                                      EntityManager entityManager,
-                                     TopicPostRepository topicPosts) {
+                                     TopicPostRepository topicPosts,
+                                     ApplicationEventPublisher events) {
         this.users = users;
         this.groups = groups;
         this.members = members;
@@ -61,6 +67,7 @@ public class SupervisionRequestService {
         this.lookup = lookup;
         this.entityManager = entityManager;
         this.topicPosts = topicPosts;
+        this.events = events;
     }
 
     @Transactional
@@ -126,7 +133,13 @@ public class SupervisionRequestService {
         if (topic != null) {
             request.linkTopic(topic);
         }
-        return toResponse(requests.save(request));
+        SupervisionRequest saved = requests.save(request);
+        String about = topic == null ? "" : " about the topic \"" + topic.getTitle() + "\"";
+        tell(supervisorId, NotificationType.SUPERVISION_REQUEST, "New supervision request",
+                group.getTrack() + " group (" + group.getSemester() + ") asks you to be their "
+                        + roleLabel(role) + about + ".",
+                "/supervisor/requests");
+        return toResponse(saved);
     }
 
     @Transactional
@@ -137,6 +150,10 @@ public class SupervisionRequestService {
         }
         requirePending(request);
         request.withdraw();
+        tell(request.getSupervisor().getId(), NotificationType.SUPERVISION_REQUEST, "Request withdrawn",
+                request.getGroup().getTrack() + " group (" + request.getGroup().getSemester()
+                        + ") withdrew its request to you.",
+                "/supervisor/requests");
         return toResponse(request);
     }
 
@@ -152,6 +169,8 @@ public class SupervisionRequestService {
         requirePending(request);
         requireNotExpired(request);
         request.reject(reason);
+        tellGroup(request.getGroup(), NotificationType.SUPERVISION_DECISION, "Request declined",
+                request.getSupervisor().getFullName() + " declined your request: " + reason.trim());
         return toResponse(request);
     }
 
@@ -255,6 +274,9 @@ public class SupervisionRequestService {
                 }
             }
         }
+        tellGroup(group, NotificationType.SUPERVISION_DECISION, "Request accepted",
+                request.getSupervisor().getFullName() + " accepted your request and is now your "
+                        + roleLabel(role) + ".");
         return toResponse(request);
     }
 
@@ -329,6 +351,16 @@ public class SupervisionRequestService {
         long accepted = requests.countByTopicPostIdAndStatus(topic.getId(), SupervisionRequest.Status.ACCEPTED);
         if (topic.getStatus() == TopicPost.Status.FILLED || accepted >= topic.getPositions()) {
             throw error(HttpStatus.CONFLICT, "All positions on this topic are already taken");
+        }
+    }
+
+    private void tell(Long recipientId, NotificationType type, String title, String message, String link) {
+        events.publishEvent(new NotificationRequestedEvent(recipientId, type, title, message, link));
+    }
+
+    private void tellGroup(StudentGroup group, NotificationType type, String title, String message) {
+        for (var m : members.findByGroupIdAndActiveTrue(group.getId())) {
+            tell(m.getMember().getId(), type, title, message, "/groups/supervision");
         }
     }
 

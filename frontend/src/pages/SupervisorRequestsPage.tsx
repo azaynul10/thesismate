@@ -4,6 +4,7 @@ import { ApiError } from '../api/client';
 import { TRACK_LABELS } from '../api/groups';
 import { Allocation, ROLE_LABELS, SupervisionRequest, supervisionApi } from '../api/supervision';
 import { AuthUser } from './LoginPage';
+import SupervisorChangeSection from './SupervisorChangeSection';
 
 interface Props {
   user: AuthUser | null;
@@ -222,6 +223,7 @@ export default function SupervisorRequestsPage({ user, authChecked }: Props) {
             )}
           </div>
 
+          <SupervisorChangeSection />
           <div className="tm-card p-4">
             <h2 className="h5 mb-3">Groups you supervise ({groups.length})</h2>
             {groups.length === 0 ? (

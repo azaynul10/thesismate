@@ -1,6 +1,6 @@
 /**
- * Domain events published by F16 and F17. Nothing listens to them yet.
- * F10 (Notification Center) can turn them into notifications with a @TransactionalEventListener,
- * without any change to the milestone or weekly report code.
+ * Domain events published by F16 and F17, and the F10 notification request.
+ * DomainEventNotifier turns the F16 and F17 events into notifications after commit. To notify someone
+ * from any other feature, publish a NotificationRequestedEvent.
  */
 package com.thesismate.event;
