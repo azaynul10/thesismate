@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { api } from './api/client';
 import Navbar from './components/Navbar';
+import ApprovalsPage from './pages/ApprovalsPage';
+import DefenseListPage from './pages/DefenseListPage';
 import ChairpersonPlacementsPage from './pages/ChairpersonPlacementsPage';
 import CoordinatorChangesPage from './pages/CoordinatorChangesPage';
 import GroupsPage from './pages/GroupsPage';
@@ -126,6 +128,14 @@ export default function App() {
           <Route
             path="/supervisor/progress"
             element={<SupervisorProgressPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/approvals"
+            element={<ApprovalsPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/defense-list"
+            element={<DefenseListPage user={user} authChecked={authChecked} />}
           />
           <Route
             path="/notifications"
