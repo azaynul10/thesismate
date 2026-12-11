@@ -122,7 +122,7 @@ class ApprovalServiceTest {
 
     private void buildService(Clock clock) {
         service = new ApprovalService(reports, versions, decisions, defenseApprovals, windows, allocations,
-                members, access, events, clock);
+                members, access, events, clock, g -> { });
     }
 
     private void actAs(AppUser user) {
