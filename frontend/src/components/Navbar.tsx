@@ -63,6 +63,9 @@ export default function Navbar({ user, onLogout }: Props) {
               <NavLink to="/internship" className={linkClass}>
                 Internship
               </NavLink>
+              <NavLink to="/internship/logbook" className={linkClass}>
+                Logbook
+              </NavLink>
             </>
           )}
           {user?.role === 'SUPERVISOR' && (
@@ -78,6 +81,9 @@ export default function Navbar({ user, onLogout }: Props) {
               </NavLink>
               <NavLink to="/supervisor/progress" className={linkClass}>
                 Progress
+              </NavLink>
+              <NavLink to="/supervisor/internships" className={linkClass}>
+                Interns
               </NavLink>
               <NavLink to="/review" className={linkClass}>
                 Review
@@ -98,6 +104,9 @@ export default function Navbar({ user, onLogout }: Props) {
               <NavLink to="/chairperson/placements" className={linkClass}>
                 Placements
               </NavLink>
+              <NavLink to="/chairperson/internships" className={linkClass}>
+                Intern Results
+              </NavLink>
               <NavLink to="/approvals" className={linkClass}>
                 Approvals
               </NavLink>
@@ -116,6 +125,9 @@ export default function Navbar({ user, onLogout }: Props) {
               </NavLink>
               <NavLink to="/coordinator/ratings" className={linkClass}>
                 Ratings
+              </NavLink>
+              <NavLink to="/coordinator/internships" className={linkClass}>
+                Intern Results
               </NavLink>
               <NavLink to="/coordinator/supervision-changes" className={linkClass}>
                 Supervisor Changes

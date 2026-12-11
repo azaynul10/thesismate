@@ -74,12 +74,14 @@ public class ApprovalService {
     private final GroupAccessService access;
     private final ApplicationEventPublisher events;
     private final Clock clock;
+    private final DefenseEligibility defenseEligibility;
 
     public ApprovalService(ReportRepository reports, ReportVersionRepository versions,
                            ReportDecisionRepository decisions, DefenseApprovalRepository defenseApprovals,
                            SubmissionWindowRepository windows, AllocationRepository allocations,
                            GroupMemberRepository members, GroupAccessService access,
-                           ApplicationEventPublisher events, Clock clock) {
+                           ApplicationEventPublisher events, Clock clock,
+                           DefenseEligibility defenseEligibility) {
         this.reports = reports;
         this.versions = versions;
         this.decisions = decisions;
@@ -90,6 +92,7 @@ public class ApprovalService {
         this.access = access;
         this.events = events;
         this.clock = clock;
+        this.defenseEligibility = defenseEligibility;
     }
 
     // ---------- decisions ----------
@@ -211,6 +214,8 @@ public class ApprovalService {
             }
             StudentGroup group = access.requireAllocatedSupervisor(userId, groupId).group();
             access.requireActive(group);
+            // F22: an intern needs the industry supervisor's evaluation before the final defense
+            defenseEligibility.requireReady(group);
             LocalDateTime cutoff = cutoffFor(group);
             if (now.isAfter(cutoff)) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
