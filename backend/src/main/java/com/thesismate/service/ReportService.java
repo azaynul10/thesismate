@@ -19,6 +19,7 @@ import com.thesismate.model.AppUser;
 import com.thesismate.model.Phase;
 import com.thesismate.model.PlagiarismReport;
 import com.thesismate.model.Report;
+import com.thesismate.model.ReportStatus;
 import com.thesismate.model.ReportVersion;
 import com.thesismate.model.Role;
 import com.thesismate.model.StudentGroup;
@@ -131,6 +132,9 @@ public class ReportService {
         Report existing = reports.findByGroup_IdAndPhase(groupId, phase).orElse(null);
         if (existing != null && existing.isLocked()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "An approved report cannot be replaced");
+        }
+        if (existing != null && existing.getStatus() == ReportStatus.REJECTED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A rejected report cannot be replaced");
         }
         Report target = existing != null ? existing : reports.save(new Report(group, phase));
 

@@ -39,6 +39,9 @@ export default function Navbar({ user, onLogout }: Props) {
               <NavLink to="/reports" className={linkClass}>
                 Reports
               </NavLink>
+              <NavLink to="/approvals" className={linkClass}>
+                Approvals
+              </NavLink>
               <NavLink to="/review" className={linkClass}>
                 Review
               </NavLink>
@@ -73,15 +76,29 @@ export default function Navbar({ user, onLogout }: Props) {
               <NavLink to="/review" className={linkClass}>
                 Review
               </NavLink>
+              <NavLink to="/approvals" className={linkClass}>
+                Approvals
+              </NavLink>
+              <NavLink to="/defense-list" className={linkClass}>
+                Defense List
+              </NavLink>
               <NavLink to="/releases" className={linkClass}>
                 Releases
               </NavLink>
             </>
           )}
           {user?.role === 'CHAIRPERSON' && (
-            <NavLink to="/chairperson/placements" className={linkClass}>
-              Placements
-            </NavLink>
+            <>
+              <NavLink to="/chairperson/placements" className={linkClass}>
+                Placements
+              </NavLink>
+              <NavLink to="/approvals" className={linkClass}>
+                Approvals
+              </NavLink>
+              <NavLink to="/defense-list" className={linkClass}>
+                Defense List
+              </NavLink>
+            </>
           )}
           {user?.role === 'COORDINATOR' && (
             <>
@@ -93,6 +110,12 @@ export default function Navbar({ user, onLogout }: Props) {
               </NavLink>
               <NavLink to="/coordinator/supervision-changes" className={linkClass}>
                 Supervisor Changes
+              </NavLink>
+              <NavLink to="/approvals" className={linkClass}>
+                Approvals
+              </NavLink>
+              <NavLink to="/defense-list" className={linkClass}>
+                Defense List
               </NavLink>
             </>
           )}
