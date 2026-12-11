@@ -25,7 +25,7 @@ import com.thesismate.repository.SupervisionRequestRepository;
 
 /**
  * Dev-only dummy data for F4: a finished Fall 2026 thesis supervision by supervisor2 for student1 to student4.
- * The allocation is ENDED (the temporary "completed" rule) and the memberships are inactive, so these students
+ * The allocation is COMPLETED (the real F7 state) and the memberships are inactive, so these students
  * can still form new groups. Safe to run repeatedly. Not created in tests or production.
  */
 @Component
@@ -55,7 +55,8 @@ public class DevCompletedSupervisionSeeder {
     @Transactional
     public void seed() {
         AppUser supervisor = users.findByEmail("supervisor2@thesismate.test").orElse(null);
-        if (supervisor == null || !allocations.findBySupervisorIdAndStatus(supervisor.getId(), Allocation.Status.ENDED).isEmpty()) {
+        if (supervisor == null
+                || !allocations.findBySupervisorIdAndStatus(supervisor.getId(), Allocation.Status.COMPLETED).isEmpty()) {
             return;
         }
         List<AppUser> students = List.of("student1", "student2", "student3", "student4").stream()
@@ -75,7 +76,7 @@ public class DevCompletedSupervisionSeeder {
         request.accept();
         requests.save(request);
         Allocation allocation = new Allocation(group, supervisor, SupervisorRole.SUPERVISOR, SEMESTER, request);
-        allocation.end();
+        allocation.complete();
         allocations.save(allocation);
     }
 }

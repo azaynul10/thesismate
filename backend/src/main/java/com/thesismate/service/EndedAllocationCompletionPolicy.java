@@ -5,14 +5,15 @@ import org.springframework.stereotype.Component;
 import com.thesismate.model.Allocation;
 
 /**
- * Temporary rule agreed with F7/F8: an ENDED allocation counts as completed.
- * When F7/F8 adds a real completion event, change this one method; F4 itself does not need to change.
+ * F4's completion rule, now backed by the real F7 state: a supervision counts as completed only when
+ * its allocation is COMPLETED. An ENDED allocation was replaced through an F8 supervisor change, so
+ * its students cannot rate it. SupervisionCompletionService moves allocations to COMPLETED.
  */
 @Component
 public class EndedAllocationCompletionPolicy implements SupervisionCompletionPolicy {
 
     @Override
     public boolean isCompleted(Allocation allocation) {
-        return allocation.getStatus() == Allocation.Status.ENDED;
+        return allocation.getStatus() == Allocation.Status.COMPLETED;
     }
 }

@@ -19,12 +19,14 @@ import jakarta.persistence.Table;
 /**
  * F7: a supervisor (or co-supervisor) assigned to a group. Created when a request is accepted, or by F8
  * when a supervisor change is approved (then changeRequest is set and request is empty).
+ * ACTIVE: supervising now. ENDED: replaced through an F8 change. COMPLETED: the supervision finished
+ * normally (final results released), which is what F4 needs before students may rate a supervisor.
  */
 @Entity
 @Table(name = "allocation")
 public class Allocation {
 
-    public enum Status { ACTIVE, ENDED }
+    public enum Status { ACTIVE, ENDED, COMPLETED }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -61,6 +63,10 @@ public class Allocation {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    /** Set when the supervision is completed. */
+    @Column(name = "completed_at")
+    private LocalDateTime completedAt;
+
     protected Allocation() {
     }
 
@@ -92,8 +98,18 @@ public class Allocation {
         }
     }
 
+    /** F8: this supervisor was replaced. */
     public void end() {
         this.status = Status.ENDED;
+    }
+
+    /** The supervision finished normally. Only an active supervision can be completed. */
+    public void complete() {
+        if (status != Status.ACTIVE) {
+            throw new IllegalStateException("Only an active supervision can be completed");
+        }
+        this.status = Status.COMPLETED;
+        this.completedAt = LocalDateTime.now();
     }
 
     public Long getId() { return id; }
@@ -105,4 +121,5 @@ public class Allocation {
     public SupervisionRequest getRequest() { return request; }
     public SupervisionChangeRequest getChangeRequest() { return changeRequest; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public LocalDateTime getCompletedAt() { return completedAt; }
 }
