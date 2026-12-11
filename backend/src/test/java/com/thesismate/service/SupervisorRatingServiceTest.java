@@ -13,10 +13,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.function.Executable;
+import org.mockito.ArgumentCaptor;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.eq;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -97,7 +97,7 @@ class SupervisorRatingServiceTest {
         Allocation a = new Allocation(group, supervisor, SupervisorRole.SUPERVISOR, "Fall 2026", r);
         ReflectionTestUtils.setField(a, "id", id);
         if (finished) {
-            a.end();
+            a.complete();
         }
         return a;
     }
