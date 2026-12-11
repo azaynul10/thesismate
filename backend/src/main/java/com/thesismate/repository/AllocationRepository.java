@@ -13,4 +13,6 @@ public interface AllocationRepository extends JpaRepository<Allocation, Long> {
     boolean existsByGroupIdAndSupervisorIdAndStatus(Long groupId, Long supervisorId, Allocation.Status status);
     List<Allocation> findByGroupIdAndStatus(Long groupId, Allocation.Status status);
     List<Allocation> findBySupervisorIdAndStatus(Long supervisorId, Allocation.Status status);
+    // F4: every supervision of the student's groups, active or ended
+    List<Allocation> findByGroupIdInOrderByCreatedAtDesc(java.util.Collection<Long> groupIds);
 }

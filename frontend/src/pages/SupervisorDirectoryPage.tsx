@@ -457,6 +457,7 @@ export default function SupervisorDirectoryPage({ user, authChecked }: Props) {
                         </div>
                         <div>
                           <h2 className="h6 fw-semibold mb-1">{item.fullName}</h2>
+                          <Link to={`/ratings/${item.supervisorId}`} className="small">Ratings</Link>
                           <div className="d-flex align-items-center gap-2">
                             <span className="tm-room-badge" title="BRACU Office Room">
                               {item.officeRoom || 'Room TBD'}
