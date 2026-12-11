@@ -12,4 +12,7 @@ public interface GroupMemberRepository extends JpaRepository<GroupMember, Long> 
     boolean existsByMemberIdAndActiveTrue(Long memberId);
     long countByGroupIdAndActiveTrue(Long groupId);
     List<GroupMember> findByGroupIdAndActiveTrue(Long groupId);
+    // F4: past memberships too, a finished group's students can still rate
+    List<GroupMember> findByMemberId(Long memberId);
+    boolean existsByGroupIdAndMemberId(Long groupId, Long memberId);
 }

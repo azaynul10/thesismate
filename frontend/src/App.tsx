@@ -6,6 +6,8 @@ import ApprovalsPage from './pages/ApprovalsPage';
 import DefenseListPage from './pages/DefenseListPage';
 import ChairpersonPlacementsPage from './pages/ChairpersonPlacementsPage';
 import CoordinatorChangesPage from './pages/CoordinatorChangesPage';
+import CoordinatorRatingsPage from './pages/CoordinatorRatingsPage';
+import FeedbackPage from './pages/FeedbackPage';
 import GroupsPage from './pages/GroupsPage';
 import HomePage from './pages/HomePage';
 import LoginPage, { AuthUser } from './pages/LoginPage';
@@ -22,6 +24,7 @@ import StudentRecordsPage from './pages/StudentRecordsPage';
 import SubmissionWindowsPage from './pages/SubmissionWindowsPage';
 import SupervisionPage from './pages/SupervisionPage';
 import SupervisorDirectoryPage from './pages/SupervisorDirectoryPage';
+import SupervisorRatingsPage from './pages/SupervisorRatingsPage';
 import SupervisorProgressPage from './pages/SupervisorProgressPage';
 import SupervisorRequestsPage from './pages/SupervisorRequestsPage';
 import TopicBoardPage from './pages/TopicBoardPage';
@@ -76,6 +79,18 @@ export default function App() {
           <Route
             path="/groups/matches"
             element={<MatchesPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/feedback"
+            element={<FeedbackPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/ratings/:supervisorId"
+            element={<SupervisorRatingsPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/coordinator/ratings"
+            element={<CoordinatorRatingsPage user={user} authChecked={authChecked} />}
           />
           <Route
             path="/groups"

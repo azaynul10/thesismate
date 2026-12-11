@@ -36,6 +36,9 @@ export default function Navbar({ user, onLogout }: Props) {
               <NavLink to="/groups/matches" className={linkClass}>
                 Matches
               </NavLink>
+              <NavLink to="/feedback" className={linkClass}>
+                Feedback
+              </NavLink>
               <NavLink to="/groups/supervision" className={linkClass}>
                 Supervision
               </NavLink>
@@ -110,6 +113,9 @@ export default function Navbar({ user, onLogout }: Props) {
               </NavLink>
               <NavLink to="/coordinator/submission-windows" className={linkClass}>
                 Submission Windows
+              </NavLink>
+              <NavLink to="/coordinator/ratings" className={linkClass}>
+                Ratings
               </NavLink>
               <NavLink to="/coordinator/supervision-changes" className={linkClass}>
                 Supervisor Changes
