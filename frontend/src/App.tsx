@@ -28,6 +28,7 @@ import SupervisorRatingsPage from './pages/SupervisorRatingsPage';
 import SupervisorProgressPage from './pages/SupervisorProgressPage';
 import SupervisorRequestsPage from './pages/SupervisorRequestsPage';
 import TopicBoardPage from './pages/TopicBoardPage';
+import TopicSimilarityPage from './pages/TopicSimilarityPage';
 import WeeklyReportsPage from './pages/WeeklyReportsPage';
 
 export default function App() {
@@ -63,6 +64,10 @@ export default function App() {
           <Route
             path="/topics"
             element={<TopicBoardPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/topic-check"
+            element={<TopicSimilarityPage user={user} authChecked={authChecked} />}
           />
           <Route
             path="/supervisor/topics"

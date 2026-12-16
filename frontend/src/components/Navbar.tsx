@@ -63,6 +63,9 @@ export default function Navbar({ user, onLogout }: Props) {
               <NavLink to="/internship" className={linkClass}>
                 Internship
               </NavLink>
+              <NavLink to="/topic-check" className={linkClass}>
+                Topic Check
+              </NavLink>
             </>
           )}
           {user?.role === 'SUPERVISOR' && (
