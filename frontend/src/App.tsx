@@ -10,6 +10,10 @@ import CoordinatorRatingsPage from './pages/CoordinatorRatingsPage';
 import FeedbackPage from './pages/FeedbackPage';
 import GroupsPage from './pages/GroupsPage';
 import HomePage from './pages/HomePage';
+import IndustryPortalPage from './pages/IndustryPortalPage';
+import InternshipResultsPage from './pages/InternshipResultsPage';
+import LogbookPage from './pages/LogbookPage';
+import SupervisorInternshipsPage from './pages/SupervisorInternshipsPage';
 import LoginPage, { AuthUser } from './pages/LoginPage';
 import MatchesPage from './pages/MatchesPage';
 import MilestonesPage from './pages/MilestonesPage';
@@ -151,6 +155,23 @@ export default function App() {
           <Route
             path="/defense-list"
             element={<DefenseListPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/internship/logbook"
+            element={<LogbookPage user={user} authChecked={authChecked} />}
+          />
+          <Route path="/industry/:token" element={<IndustryPortalPage />} />
+          <Route
+            path="/supervisor/internships"
+            element={<SupervisorInternshipsPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/coordinator/internships"
+            element={<InternshipResultsPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/chairperson/internships"
+            element={<InternshipResultsPage user={user} authChecked={authChecked} />}
           />
           <Route
             path="/notifications"
