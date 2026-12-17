@@ -1,4 +1,4 @@
--- V20 (F14): the title and abstract a group registers for its research topic. F14 compares a new title and
+-- V21 (F14): the title and abstract a group registers for its research topic. F14 compares a new title and
 -- abstract with these rows (and with the F5 topic posts) using TF-IDF cosine similarity.
 CREATE TABLE registered_topic (
     id             BIGSERIAL PRIMARY KEY,

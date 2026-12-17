@@ -70,10 +70,15 @@ public class SecurityConfig {
             // XSRF-TOKEN cookie and the React client echoes it back in the X-XSRF-TOKEN header.
             .csrf(csrf -> csrf
                 .csrfTokenRepository(csrfTokenRepository)
-                .csrfTokenRequestHandler(csrfTokenRequestHandler()))
+                .csrfTokenRequestHandler(csrfTokenRequestHandler())
+                // F22: the industry supervisor has no session. The unguessable token in the link is the only
+                // credential there and no cookie is involved, so there is nothing for CSRF to protect.
+                .ignoringRequestMatchers("/api/public/**"))
             .authorizeHttpRequests(auth -> auth
                 // /error must be public, otherwise every error for a logged-out user turns into 401
                 .requestMatchers("/api/health", "/api/auth/register", "/api/auth/login", "/error").permitAll()
+                // F22: secure links for industry supervisors (the token is checked by IndustryLinkService)
+                .requestMatchers("/api/public/**").permitAll()
                 .requestMatchers("/api/coordinator/**").hasRole("COORDINATOR")
                 .requestMatchers("/api/supervisor/**").hasRole("SUPERVISOR")
                 .requestMatchers("/api/chairperson/**").hasRole("CHAIRPERSON")
