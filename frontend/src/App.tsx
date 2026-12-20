@@ -13,7 +13,9 @@ import HomePage from './pages/HomePage';
 import IndustryPortalPage from './pages/IndustryPortalPage';
 import InternshipResultsPage from './pages/InternshipResultsPage';
 import LogbookPage from './pages/LogbookPage';
+import PeerEvaluationPage from './pages/PeerEvaluationPage';
 import SupervisorInternshipsPage from './pages/SupervisorInternshipsPage';
+import SupervisorPeerEvaluationPage from './pages/SupervisorPeerEvaluationPage';
 import LoginPage, { AuthUser } from './pages/LoginPage';
 import MatchesPage from './pages/MatchesPage';
 import MilestonesPage from './pages/MilestonesPage';
@@ -177,6 +179,14 @@ export default function App() {
           <Route
             path="/chairperson/internships"
             element={<InternshipResultsPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/peer-evaluation"
+            element={<PeerEvaluationPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/supervisor/peer-evaluation"
+            element={<SupervisorPeerEvaluationPage user={user} authChecked={authChecked} />}
           />
           <Route
             path="/notifications"
