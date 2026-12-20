@@ -41,9 +41,11 @@ export default function HomePage({ user }: Props) {
             Signed in as <strong className="text-dark">{user.fullName}</strong> ({user.role})
           </div>
           <div className="d-flex flex-wrap gap-2">
-            <Link to="/supervisors" className="btn btn-outline-primary btn-sm">
-              Browse Supervisors
-            </Link>
+            {(user.role === 'STUDENT' || user.role === 'COORDINATOR') && (
+              <Link to="/supervisors" className="btn btn-outline-primary btn-sm">
+                Browse Supervisors
+              </Link>
+            )}
             {user.role === 'SUPERVISOR' && (
               <Link to="/supervisor/capacity" className="btn btn-primary btn-sm">
                 Open My Capacity
