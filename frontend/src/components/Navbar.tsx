@@ -248,6 +248,7 @@ function menusFor(role: AuthUser['role'], ctx: MenuContext): MenuGroup[] {
         {
           label: 'Oversight',
           items: [
+            { to: '/coordinator/analytics', label: 'Analytics' },
             SUPERVISOR_DIRECTORY,
             { to: '/coordinator/ratings', label: 'Ratings' },
             { to: '/coordinator/supervision-changes', label: 'Supervisor Changes' },
