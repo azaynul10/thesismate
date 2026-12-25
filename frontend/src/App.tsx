@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { api } from './api/client';
 import Navbar from './components/Navbar';
+import AcceptanceTestsPage from './pages/AcceptanceTestsPage';
 import ApprovalsPage from './pages/ApprovalsPage';
 import DefenseListPage from './pages/DefenseListPage';
 import ChairpersonPlacementsPage from './pages/ChairpersonPlacementsPage';
 import CoordinatorChangesPage from './pages/CoordinatorChangesPage';
 import CoordinatorRatingsPage from './pages/CoordinatorRatingsPage';
+import DemosPage from './pages/DemosPage';
 import EvaluationPanelsPage from './pages/EvaluationPanelsPage';
 import EvaluationsPage from './pages/EvaluationsPage';
 import FeedbackPage from './pages/FeedbackPage';
@@ -143,6 +145,14 @@ export default function App() {
           <Route
             path="/coordinator/evaluation-panels"
             element={<EvaluationPanelsPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/acceptance-tests"
+            element={<AcceptanceTestsPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/demos"
+            element={<DemosPage user={user} authChecked={authChecked} />}
           />
           <Route
             path="/supervisor/capacity"

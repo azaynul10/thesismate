@@ -151,7 +151,10 @@ function studentMenus(group: MenuContext['group']): MenuGroup[] {
     { to: '/approvals', label: 'Approvals' },
     { to: '/evaluation', label: 'Evaluation' },
   ];
-  if (group.track === 'PROJECT') reports.push({ to: '/releases', label: 'Releases' });
+  if (group.track === 'PROJECT') {
+    reports.push({ to: '/releases', label: 'Releases' });
+    reports.push({ to: '/acceptance-tests', label: 'Acceptance Tests' });
+  }
   const progress: MenuItem[] = [
     { to: '/milestones', label: 'Milestones' },
     { to: '/weekly-reports', label: 'Weekly Reports' },
@@ -200,6 +203,8 @@ function supervisorMenus(tracks: Track[]): MenuGroup[] {
     { to: '/evaluations', label: 'Evaluations' },
   ];
   if (tracks.includes('PROJECT')) reports.push({ to: '/releases', label: 'Releases' });
+  // also for supervisors of other tracks: they can sit on the evaluation panel of a project group
+  reports.push({ to: '/demos', label: 'Demos' });
   const menus: MenuGroup[] = [{ label: 'Supervision', items: supervision }];
   if (students.length > 0) menus.push({ label: 'Students', items: students });
   menus.push({ label: 'Reports', items: reports });
@@ -227,6 +232,7 @@ function menusFor(role: AuthUser['role'], ctx: MenuContext): MenuGroup[] {
             { to: '/approvals', label: 'Approvals' },
             { to: '/defense-list', label: 'Defense List' },
             { to: '/evaluations', label: 'Evaluations' },
+            { to: '/demos', label: 'Demos' },
           ],
         },
       ];
@@ -258,7 +264,7 @@ function menusFor(role: AuthUser['role'], ctx: MenuContext): MenuGroup[] {
         },
       ];
     case 'EVALUATOR':
-      return [{ label: 'Evaluations', items: [{ to: '/evaluations', label: 'Evaluations' }] }];
+      return [{ label: 'Evaluations', items: [{ to: '/evaluations', label: 'Evaluations' }, { to: '/demos', label: 'Demos' }] }];
     default:
       return [];
   }
