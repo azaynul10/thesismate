@@ -122,6 +122,7 @@ function studentMenus(group: MenuContext['group']): MenuGroup[] {
         items: [
           { to: '/groups', label: 'My Group', end: true },
           { to: '/groups/supervision', label: 'Supervision' },
+          { to: '/meetings', label: 'Meetings' },
           { to: '/feedback', label: 'Feedback' },
         ],
       },
@@ -166,6 +167,7 @@ function studentMenus(group: MenuContext['group']): MenuGroup[] {
         { to: '/groups', label: 'My Group', end: true },
         { to: '/groups/matches', label: 'Matches' },
         { to: '/groups/supervision', label: 'Supervision' },
+        { to: '/meetings', label: 'Meetings' },
         { to: '/feedback', label: 'Feedback' },
       ],
     },
@@ -179,6 +181,7 @@ function supervisorMenus(tracks: Track[]): MenuGroup[] {
   const supervision: MenuItem[] = [
     { to: '/supervisor/requests', label: 'Requests' },
     { to: '/supervisor/capacity', label: 'My Capacity' },
+    { to: '/supervisor/meetings', label: 'Meetings' },
   ];
   // topic posts exist for thesis topics and project ideas only
   if (research) supervision.push({ to: '/supervisor/topics', label: 'My Topics' });

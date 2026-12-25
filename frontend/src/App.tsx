@@ -15,9 +15,11 @@ import InternshipResultsPage from './pages/InternshipResultsPage';
 import LogbookPage from './pages/LogbookPage';
 import PeerEvaluationPage from './pages/PeerEvaluationPage';
 import SupervisorInternshipsPage from './pages/SupervisorInternshipsPage';
+import SupervisorMeetingsPage from './pages/SupervisorMeetingsPage';
 import SupervisorPeerEvaluationPage from './pages/SupervisorPeerEvaluationPage';
 import LoginPage, { AuthUser } from './pages/LoginPage';
 import MatchesPage from './pages/MatchesPage';
+import MeetingsPage from './pages/MeetingsPage';
 import MilestonesPage from './pages/MilestonesPage';
 import MyCapacityPage from './pages/MyCapacityPage';
 import MyTopicPostsPage from './pages/MyTopicPostsPage';
@@ -118,6 +120,14 @@ export default function App() {
           <Route
             path="/releases"
             element={<ReleasesPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/meetings"
+            element={<MeetingsPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/supervisor/meetings"
+            element={<SupervisorMeetingsPage user={user} authChecked={authChecked} />}
           />
           <Route
             path="/supervisor/capacity"
