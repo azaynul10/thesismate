@@ -2,12 +2,17 @@ import { useEffect, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { api } from './api/client';
 import Navbar from './components/Navbar';
+import AcceptanceTestsPage from './pages/AcceptanceTestsPage';
 import ApprovalsPage from './pages/ApprovalsPage';
 import DefenseListPage from './pages/DefenseListPage';
 import ChairpersonPlacementsPage from './pages/ChairpersonPlacementsPage';
 import CoordinatorChangesPage from './pages/CoordinatorChangesPage';
 import CoordinatorRatingsPage from './pages/CoordinatorRatingsPage';
+import DemosPage from './pages/DemosPage';
+import EvaluationPanelsPage from './pages/EvaluationPanelsPage';
+import EvaluationsPage from './pages/EvaluationsPage';
 import FeedbackPage from './pages/FeedbackPage';
+import GroupEvaluationPage from './pages/GroupEvaluationPage';
 import GroupsPage from './pages/GroupsPage';
 import HomePage from './pages/HomePage';
 import IndustryPortalPage from './pages/IndustryPortalPage';
@@ -15,9 +20,11 @@ import InternshipResultsPage from './pages/InternshipResultsPage';
 import LogbookPage from './pages/LogbookPage';
 import PeerEvaluationPage from './pages/PeerEvaluationPage';
 import SupervisorInternshipsPage from './pages/SupervisorInternshipsPage';
+import SupervisorMeetingsPage from './pages/SupervisorMeetingsPage';
 import SupervisorPeerEvaluationPage from './pages/SupervisorPeerEvaluationPage';
 import LoginPage, { AuthUser } from './pages/LoginPage';
 import MatchesPage from './pages/MatchesPage';
+import MeetingsPage from './pages/MeetingsPage';
 import MilestonesPage from './pages/MilestonesPage';
 import MyCapacityPage from './pages/MyCapacityPage';
 import MyTopicPostsPage from './pages/MyTopicPostsPage';
@@ -118,6 +125,34 @@ export default function App() {
           <Route
             path="/releases"
             element={<ReleasesPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/meetings"
+            element={<MeetingsPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/supervisor/meetings"
+            element={<SupervisorMeetingsPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/evaluation"
+            element={<GroupEvaluationPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/evaluations"
+            element={<EvaluationsPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/coordinator/evaluation-panels"
+            element={<EvaluationPanelsPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/acceptance-tests"
+            element={<AcceptanceTestsPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/demos"
+            element={<DemosPage user={user} authChecked={authChecked} />}
           />
           <Route
             path="/supervisor/capacity"
