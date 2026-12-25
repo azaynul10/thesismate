@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router-dom';
 import { api } from './api/client';
 import Navbar from './components/Navbar';
 import AcceptanceTestsPage from './pages/AcceptanceTestsPage';
+import AnalyticsPage from './pages/AnalyticsPage';
 import ApprovalsPage from './pages/ApprovalsPage';
 import DefenseListPage from './pages/DefenseListPage';
 import ChairpersonPlacementsPage from './pages/ChairpersonPlacementsPage';
@@ -153,6 +154,10 @@ export default function App() {
           <Route
             path="/demos"
             element={<DemosPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/coordinator/analytics"
+            element={<AnalyticsPage user={user} authChecked={authChecked} />}
           />
           <Route
             path="/supervisor/capacity"
