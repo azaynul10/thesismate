@@ -139,6 +139,7 @@ function studentMenus(group: MenuContext['group']): MenuGroup[] {
           { to: '/reports', label: 'Reports' },
           { to: '/review', label: 'Review' },
           { to: '/approvals', label: 'Approvals' },
+          { to: '/evaluation', label: 'Evaluation' },
         ],
       },
       { label: 'Milestones', items: [{ to: '/milestones', label: 'Milestones' }] },
@@ -148,6 +149,7 @@ function studentMenus(group: MenuContext['group']): MenuGroup[] {
     { to: '/reports', label: 'Reports' },
     { to: '/review', label: 'Review' },
     { to: '/approvals', label: 'Approvals' },
+    { to: '/evaluation', label: 'Evaluation' },
   ];
   if (group.track === 'PROJECT') reports.push({ to: '/releases', label: 'Releases' });
   const progress: MenuItem[] = [
@@ -195,6 +197,7 @@ function supervisorMenus(tracks: Track[]): MenuGroup[] {
     { to: '/review', label: 'Review' },
     { to: '/approvals', label: 'Approvals' },
     { to: '/defense-list', label: 'Defense List' },
+    { to: '/evaluations', label: 'Evaluations' },
   ];
   if (tracks.includes('PROJECT')) reports.push({ to: '/releases', label: 'Releases' });
   const menus: MenuGroup[] = [{ label: 'Supervision', items: supervision }];
@@ -223,6 +226,7 @@ function menusFor(role: AuthUser['role'], ctx: MenuContext): MenuGroup[] {
           items: [
             { to: '/approvals', label: 'Approvals' },
             { to: '/defense-list', label: 'Defense List' },
+            { to: '/evaluations', label: 'Evaluations' },
           ],
         },
       ];
@@ -249,9 +253,12 @@ function menusFor(role: AuthUser['role'], ctx: MenuContext): MenuGroup[] {
           items: [
             { to: '/approvals', label: 'Approvals' },
             { to: '/defense-list', label: 'Defense List' },
+            { to: '/coordinator/evaluation-panels', label: 'Evaluation Panels' },
           ],
         },
       ];
+    case 'EVALUATOR':
+      return [{ label: 'Evaluations', items: [{ to: '/evaluations', label: 'Evaluations' }] }];
     default:
       return [];
   }

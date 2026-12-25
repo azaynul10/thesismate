@@ -7,7 +7,10 @@ import DefenseListPage from './pages/DefenseListPage';
 import ChairpersonPlacementsPage from './pages/ChairpersonPlacementsPage';
 import CoordinatorChangesPage from './pages/CoordinatorChangesPage';
 import CoordinatorRatingsPage from './pages/CoordinatorRatingsPage';
+import EvaluationPanelsPage from './pages/EvaluationPanelsPage';
+import EvaluationsPage from './pages/EvaluationsPage';
 import FeedbackPage from './pages/FeedbackPage';
+import GroupEvaluationPage from './pages/GroupEvaluationPage';
 import GroupsPage from './pages/GroupsPage';
 import HomePage from './pages/HomePage';
 import IndustryPortalPage from './pages/IndustryPortalPage';
@@ -128,6 +131,18 @@ export default function App() {
           <Route
             path="/supervisor/meetings"
             element={<SupervisorMeetingsPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/evaluation"
+            element={<GroupEvaluationPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/evaluations"
+            element={<EvaluationsPage user={user} authChecked={authChecked} />}
+          />
+          <Route
+            path="/coordinator/evaluation-panels"
+            element={<EvaluationPanelsPage user={user} authChecked={authChecked} />}
           />
           <Route
             path="/supervisor/capacity"
